@@ -1,0 +1,108 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanguku - {% block title %}{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        * { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    {% if user.is_authenticated %}
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <button id="menuBtn" class="text-gray-600 hover:text-gray-900 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+                <div class="flex-1 text-center">
+                    <h1 class="text-lg font-semibold text-gray-800">Hi, {{ user.username|title }}</h1>
+                </div>
+                <button class="text-gray-600 hover:text-gray-900 relative">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                    </svg>
+                    <span class="absolute top-0 right-0 block h-2 w-2 rounded-full bg-red-500"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+    <div id="sideMenu" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black bg-opacity-50" id="menuOverlay"></div>
+        <div class="absolute left-0 top-0 h-full w-64 bg-white shadow-xl transform -translate-x-full transition-transform duration-300" id="menuPanel">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-8">
+                    <h2 class="text-xl font-bold text-gray-800">Menu</h2>
+                    <button id="closeMenuBtn" class="text-gray-600 hover:text-gray-900">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                <nav class="space-y-4">
+                    <a href="{% url 'dashboard' %}" class="flex items-center space-x-3 text-gray-700 hover:text-teal-600 hover:bg-teal-50 p-3 rounded-lg transition">
+                        <i class="fas fa-home w-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="{% url 'add_expense' %}" class="flex items-center space-x-3 text-gray-700 hover:text-teal-600 hover:bg-teal-50 p-3 rounded-lg transition">
+                        <i class="fas fa-plus-circle w-5"></i>
+                        <span>Tambah Pengeluaran</span>
+                    </a>
+                    <a href="{% url 'daily_summary' %}" class="flex items-center space-x-3 text-gray-700 hover:text-teal-600 hover:bg-teal-50 p-3 rounded-lg transition">
+                        <i class="fas fa-calendar-day w-5"></i>
+                        <span>Ringkasan Harian</span>
+                    </a>
+                    <a href="{% url 'monthly_summary' %}" class="flex items-center space-x-3 text-gray-700 hover:text-teal-600 hover:bg-teal-50 p-3 rounded-lg transition">
+                        <i class="fas fa-calendar-alt w-5"></i>
+                        <span>Ringkasan Bulanan</span>
+                    </a>
+                    {% if user.is_superuser %}
+                    <hr class="my-4">
+                    <a href="/admin/" class="flex items-center space-x-3 text-purple-600 hover:bg-purple-50 p-3 rounded-lg transition">
+                        <i class="fas fa-cog w-5"></i>
+                        <span>Admin Panel</span>
+                    </a>
+                    {% endif %}
+                    <hr class="my-4">
+                    <a href="{% url 'logout' %}" class="flex items-center space-x-3 text-red-600 hover:bg-red-50 p-3 rounded-lg transition">
+                        <i class="fas fa-sign-out-alt w-5"></i>
+                        <span>Logout</span>
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    <main class="{% if user.is_authenticated %}max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6{% endif %}">
+        {% block content %}{% endblock %}
+    </main>
+    <script>
+        const menuBtn = document.getElementById('menuBtn');
+        const sideMenu = document.getElementById('sideMenu');
+        const menuOverlay = document.getElementById('menuOverlay');
+        const closeMenuBtn = document.getElementById('closeMenuBtn');
+        const menuPanel = document.getElementById('menuPanel');
+        if (menuBtn) {
+            menuBtn.addEventListener('click', () => {
+                sideMenu.classList.remove('hidden');
+                setTimeout(() => menuPanel.classList.remove('-translate-x-full'), 10);
+            });
+        }
+        if (closeMenuBtn) closeMenuBtn.addEventListener('click', closeMenu);
+        if (menuOverlay) menuOverlay.addEventListener('click', closeMenu);
+        function closeMenu() {
+            menuPanel.classList.add('-translate-x-full');
+            setTimeout(() => sideMenu.classList.add('hidden'), 300);
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

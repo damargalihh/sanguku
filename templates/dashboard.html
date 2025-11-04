@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    {% if messages %}
+        {% for message in messages %}
+        <div class="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 rounded-lg shadow-sm">
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="bg-gradient-to-br from-red-500 to-orange-600 rounded-2xl shadow-xl p-6 text-white relative overflow-hidden">
+        <div class="absolute top-4 right-4">
+            <div class="bg-white bg-opacity-20 rounded-full p-3">
+                <i class="fas fa-wallet text-2xl"></i>
+            </div>
+        </div>
+        
+        <div class="relative z-10">
+            <p class="text-sm font-medium text-white text-opacity-90 mb-2">Pengeluaran Hari Ini</p>
+            <h2 class="text-4xl font-bold mb-1">Rp {{ total_daily|floatformat:0|default:"0" }}</h2>
+            <p class="text-sm text-white text-opacity-75 mb-6">{{ today|date:"d F Y" }}</p>
+            
+            <div class="flex space-x-3">
+                <a href="{% url 'daily_summary' %}" class="flex-1 bg-white text-red-600 text-center py-2.5 px-4 rounded-lg font-semibold hover:bg-opacity-90 transition shadow-md">
+                    Lihat Detail
+                </a>
+                <a href="{% url 'add_expense' %}" class="flex-1 bg-white bg-opacity-20 text-white text-center py-2.5 px-4 rounded-lg font-semibold hover:bg-opacity-30 transition">
+                    Tambah
+                </a>
+            </div>
+        </div>
+        
+        <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-white bg-opacity-10 rounded-full"></div>
+        <div class="absolute -top-10 -right-10 w-40 h-40 bg-white bg-opacity-10 rounded-full"></div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-lg p-6">
+        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+            <i class="fas fa-receipt text-red-500 mr-2"></i>
+            Pengeluaran Hari Ini
+        </h3>
+        {% if daily_expenses %}
+            <div class="space-y-3">
+                {% for expense in daily_expenses %}
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-red-100 rounded-full p-2">
+                            {% if expense.category == 'Makanan' %}
+                                <i class="fas fa-utensils text-red-500"></i>
+                            {% elif expense.category == 'Transportasi' %}
+                                <i class="fas fa-car text-red-500"></i>
+                            {% elif expense.category == 'Belanja' %}
+                                <i class="fas fa-shopping-cart text-red-500"></i>
+                            {% elif expense.category == 'Tagihan' %}
+                                <i class="fas fa-file-invoice-dollar text-red-500"></i>
+                            {% elif expense.category == 'Hiburan' %}
+                                <i class="fas fa-gamepad text-red-500"></i>
+                            {% else %}
+                                <i class="fas fa-ellipsis-h text-red-500"></i>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <p class="font-semibold text-gray-800">{{ expense.category }}</p>
+                            {% if expense.description %}
+                            <p class="text-sm text-gray-500">{{ expense.description }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <p class="font-bold text-red-600">Rp {{ expense.amount|floatformat:0 }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-8 text-gray-400">
+                <i class="fas fa-inbox text-4xl mb-2"></i>
+                <p>Belum ada pengeluaran hari ini</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-lg p-6">
+        <div class="flex justify-between items-start mb-4">
+            <div>
+                <p class="text-sm font-medium text-gray-500 mb-2">Pengeluaran Bulan Ini</p>
+                <h2 class="text-3xl font-bold text-gray-800">Rp {{ total_monthly|floatformat:0|default:"0" }}</h2>
+            </div>
+            <div class="bg-gradient-to-br from-teal-500 to-blue-600 rounded-full p-3">
+                <i class="fas fa-chart-line text-white text-xl"></i>
+            </div>
+        </div>
+        
+        <div class="flex justify-between items-center text-sm text-gray-600 py-3 px-4 bg-gray-50 rounded-lg mb-4">
+            <span><i class="fas fa-calendar-alt mr-2"></i>{{ current_day }} dari {{ days_in_month }} hari di bulan ini</span>
+        </div>
+        
+        <a href="{% url 'monthly_summary' %}" class="block w-full bg-gradient-to-r from-teal-500 to-blue-600 text-white text-center py-3 px-4 rounded-lg font-semibold hover:shadow-lg transition">
+            Lihat Detail Bulanan
+        </a>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-lg p-6">
+        <h3 class="text-lg font-bold text-gray-800 mb-6">Trend 7 Hari Terakhir</h3>
+        <div class="h-48">
+            <canvas id="trendChart"></canvas>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-lg p-6">
+        <h3 class="text-lg font-bold text-gray-800 mb-6">Kategori Teratas</h3>
+        <div class="space-y-4">
+            {% for cat in top_categories %}
+            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition">
+                <div class="flex items-center space-x-4">
+                    <div class="bg-gradient-to-br from-red-500 to-orange-500 rounded-full p-3 text-white">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-gray-800">{{ cat.category }}</p>
+                        <p class="text-sm text-gray-500">Bulan ini</p>
+                    </div>
+                </div>
+                <p class="font-bold text-gray-800 text-lg">Rp {{ cat.total|floatformat:0 }}</p>
+            </div>
+            {% empty %}
+            <div class="text-center py-8 text-gray-500">
+                <i class="fas fa-inbox text-4xl mb-3"></i>
+                <p>Belum ada data pengeluaran</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="text-center py-6 text-gray-500 text-sm">
+        <p>Made with <i class="fas fa-heart text-red-500"></i> by <span class="font-semibold text-gray-700">Damargalih</span></p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// eslint-disable
+/* jshint ignore:start */
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('trendChart');
+    if (ctx) {
+        const chartCtx = ctx.getContext('2d');
+        const gradient = chartCtx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(20, 184, 166, 0.4)');
+        gradient.addColorStop(1, 'rgba(20, 184, 166, 0)');
+        
+        new Chart(chartCtx, {
+            type: 'line',
+            data: {
+                labels: {{ trend_labels|safe }},
+                datasets: [{
+                    label: 'Pengeluaran (Rp)',
+                    data: {{ trend_data|safe }},
+                    borderColor: 'rgb(20, 184, 166)',
+                    backgroundColor: gradient,
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: 'rgb(20, 184, 166)',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        padding: 12,
+                        displayColors: false,
+                        callbacks: {
+                            label: function(context) {
+                                return 'Rp ' + context.parsed.y.toLocaleString('id-ID');
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        },
+                        ticks: {
+                            callback: function(value) {
+                                return 'Rp ' + (value / 1000) + 'k';
+                            }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

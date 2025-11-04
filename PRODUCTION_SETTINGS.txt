@@ -1,0 +1,36 @@
+# Production Settings untuk PythonAnywhere
+# Copy konfigurasi ini ke sanguku/settings.py
+
+# SECURITY WARNING: keep the secret key used in production secret!
+# Untuk production serius, gunakan environment variable
+SECRET_KEY = 'django-insecure-your-secret-key-here'  # Ganti dengan key baru
+
+# SECURITY WARNING: don't run with debug turned on in production!
+DEBUG = False  # PENTING: Ubah ke False
+
+ALLOWED_HOSTS = [
+    'damargalihh.pythonanywhere.com',  # Domain PythonAnywhere
+    'localhost',
+    '127.0.0.1',
+]
+
+# Static files (CSS, JavaScript, Images)
+# https://docs.djangoproject.com/en/5.2/howto/static-files/
+
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATICFILES_DIRS = [BASE_DIR / 'static']
+
+# WhiteNoise configuration (sudah ada di MIDDLEWARE)
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
+# Security Settings untuk Production
+SECURE_BROWSER_XSS_FILTER = True
+X_FRAME_OPTIONS = 'DENY'
+SECURE_CONTENT_TYPE_NOSNIFF = True
+
+# Session Security
+SESSION_COOKIE_SECURE = True  # Hanya jika pakai HTTPS
+CSRF_COOKIE_SECURE = True     # Hanya jika pakai HTTPS
+
+# Jika masih ada error SSL, comment 2 baris di atas

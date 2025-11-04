@@ -1,0 +1,133 @@
+# 📋 KODE KONSOL PYTHONANYWHERE - COPY PASTE
+
+## 🔹 STEP 1: Clone Project (Pilih salah satu)
+
+### Opsi A: Dari GitHub
+git clone https://github.com/USERNAME/sanguku.git
+cd sanguku
+
+### Opsi B: Manual Upload
+# Upload via Files tab, lalu:
+cd /home/damargalihh/sanguku
+
+
+## 🔹 STEP 2: Setup Virtual Environment
+python3.10 -m venv venv
+source venv/bin/activate
+
+
+## 🔹 STEP 3: Install Dependencies
+pip install --upgrade pip
+pip install -r requirements.txt
+
+
+## 🔹 STEP 4: Update Settings (Edit via nano atau Files tab)
+nano sanguku/settings.py
+
+# Ubah:
+# DEBUG = False
+# ALLOWED_HOSTS = ['damargalihh.pythonanywhere.com']
+
+
+## 🔹 STEP 5: Collect Static & Migrate
+python manage.py collectstatic --noinput
+python manage.py migrate
+
+
+## 🔹 STEP 6: Create Superuser
+python manage.py createsuperuser
+# Username: admin
+# Email: admin@sanguku.com
+# Password: [masukkan password kuat]
+
+
+## 🔹 STEP 7: Test (Opsional)
+python manage.py check
+python manage.py check --deploy
+
+
+## ========================================
+## KONFIGURASI WEB APP (Via Dashboard Web)
+## ========================================
+
+## 🔹 WSGI File Content
+## Copy paste ini ke WSGI configuration file:
+
+import os
+import sys
+
+project_path = '/home/damargalihh/sanguku'
+venv_path = '/home/damargalihh/sanguku/venv'
+
+if project_path not in sys.path:
+    sys.path.insert(0, project_path)
+
+os.environ['DJANGO_SETTINGS_MODULE'] = 'sanguku.settings'
+
+activate_this = os.path.join(venv_path, 'bin', 'activate_this.py')
+with open(activate_this) as file_:
+    exec(file_.read(), dict(__file__=activate_this))
+
+from django.core.wsgi import get_wsgi_application
+application = get_wsgi_application()
+
+
+## 🔹 Virtualenv Path (Di Web tab)
+/home/damargalihh/sanguku/venv
+
+
+## 🔹 Static Files Mapping (Di Web tab)
+
+# Mapping 1:
+URL: /static/
+Directory: /home/damargalihh/sanguku/staticfiles
+
+# Mapping 2 (opsional):
+URL: /admin/
+Directory: /home/damargalihh/sanguku/venv/lib/python3.10/site-packages/django/contrib/admin/static/admin
+
+
+## ========================================
+## UPDATE APLIKASI (Setelah Deploy)
+## ========================================
+
+cd /home/damargalihh/sanguku
+source venv/bin/activate
+git pull origin main
+pip install -r requirements.txt
+python manage.py collectstatic --noinput
+python manage.py migrate
+# Klik Reload di Web tab
+
+
+## ========================================
+## TROUBLESHOOTING
+## ========================================
+
+## Check Error Log
+# Dashboard → Web → Log files → Error log
+
+## Reload Web App
+# Dashboard → Web → Tombol "Reload damargalihh.pythonanywhere.com"
+
+## Check Django Version
+python --version
+python -m django --version
+
+## Lihat Installed Packages
+pip list
+
+## Test Database
+python manage.py dbshell
+
+## Clear Cache (jika perlu)
+rm -rf __pycache__
+find . -type d -name __pycache__ -exec rm -rf {} +
+
+
+## ========================================
+## SELESAI! 🎉
+## ========================================
+
+# Website: https://damargalihh.pythonanywhere.com
+# Admin: https://damargalihh.pythonanywhere.com/admin
